@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101725">
+<title>RİOS 1.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;color:white;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ height:100vh;overflow:hidden;
+ background:linear-gradient(145deg,#172d50,#526b88 50%,#111827);
+}
+.wall{
+ position:absolute;inset:0;z-index:-1;
+ background:radial-gradient(ellipse at 15% 25%,#83b9e9 0%,transparent 42%),
+ radial-gradient(ellipse at 85% 70%,#536dba 0%,transparent 45%),
+ linear-gradient(145deg,#111a32,#263d60);
+}
+.status{display:flex;justify-content:space-between;padding:13px 24px;font-size:13px}
+.screen{padding:10px 22px}
+.date{font-size:17px;color:#e0e9f7}
+.clock{font-size:67px;font-weight:300;letter-spacing:-3px}
+.weather{font-size:14px;color:#d5e4f7;margin-top:3px}
+.glass{
+ background:rgba(255,255,255,.14);
+ border:1px solid rgba(255,255,255,.25);
+ backdrop-filter:blur(22px);
+ -webkit-backdrop-filter:blur(22px);
+ box-shadow:0 8px 30px #07152c35;
+}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:27px 12px;margin-top:55px}
+.app{text-align:center;cursor:pointer;font-size:12px}
+.icon{
+ width:59px;height:59px;margin:auto auto 7px;border-radius:19px;
+ display:grid;place-items:center;font-size:27px;
+ border:1px solid #ffffff50;
+ box-shadow:0 6px 15px #0003;
+}
+.blue{background:linear-gradient(145deg,#6db9ff,#2364ba)}
+.green{background:linear-gradient(145deg,#64e7ae,#148d69)}
+.orange{background:linear-gradient(145deg,#ffbb70,#ed7134)}
+.red{background:linear-gradient(145deg,#ff777e,#c52e53)}
+.purple{background:linear-gradient(145deg,#c2a2ff,#7755c9)}
+.gray{background:linear-gradient(145deg,#aebdce,#596c82)}
+.dock{
+ position:absolute;bottom:25px;left:16px;right:16px;
+ height:91px;border-radius:29px;
+ display:flex;align-items:center;justify-content:space-evenly;
+}
+.dock .icon{width:55px;height:55px;border-radius:18px;margin:0}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:110px;height:4px;background:white;border-radius:9px}
+.panel{
+ position:absolute;inset:0;padding:35px 22px;
+ background:rgba(15,24,42,.82);
+ backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+ display:none;z-index:5;overflow:auto;
+}
+.panel h2{font-weight:500}
+.close{float:right;background:#ffffff22;border:0;color:white;padding:10px 17px;border-radius:20px}
+.control{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
+.tile{padding:23px 15px;border-radius:22px;font-size:15px;cursor:pointer}
+.setting{padding:17px;border-radius:18px;margin:12px 0;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wall"></div>
+
+<div class="status">
+ <span id="statusTime">19:00</span>
+ <span>●  Wi-Fi  ▰</span>
+</div>
+
+<div class="screen">
+ <div class="date" id="date">Cumartesi, 5 Aralık</div>
+ <div class="clock" id="clock">19:00</div>
+ <div class="weather">RİOS 1.0 · Liquid Glass</div>
+
+ <div class="apps">
+  <div class="app" onclick="openPanel('phone')"><div class="icon green">☎</div>Telefon</div>
+  <div class="app" onclick="openPanel('messages')"><div class="icon green">✉</div>Mesajlar</div>
+  <div class="app" onclick="openPanel('camera')"><div class="icon gray">◉</div>Kamera</div>
+  <div class="app" onclick="openPanel('photos')"><div class="icon purple">▧</div>Fotoğraflar</div>
+  <div class="app" onclick="openPanel('browser')"><div class="icon blue">🌐</div>Tarayıcı</div>
+  <div class="app" onclick="openPanel('settings')"><div class="icon gray">⚙</div>Ayarlar</div>
+  <div class="app" onclick="openPanel('music')"><div class="icon red">♫</div>Müzik</div>
+  <div class="app" onclick="openPanel('about')"><div class="icon orange">R</div>RİOS</div>
+ </div>
+</div>
+
+<div class="dock glass">
+ <div class="icon green" onclick="openPanel('phone')">☎</div>
+ <div class="icon blue" onclick="openPanel('browser')">🌐</div>
+ <div class="icon purple" onclick="openPanel('photos')">▧</div>
+ <div class="icon gray" onclick="openPanel('settings')">⚙</div>
+</div>
+
+<div class="homebar"></div>
+
+<div class="panel" id="panel">
+ <button class="close" onclick="closePanel()">Kapat ✕</button>
+ <h2 id="panelTitle">RİOS</h2>
+ <div id="panelContent"></div>
+</div>
+
+<script>
+function updateClock(){
+ const d=new Date();
+ const time=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+ document.getElementById('clock').textContent=time;
+ document.getElementById('statusTime').textContent=time;
+ document.getElementById('date').textContent=d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+}
+updateClock();
+setInterval(updateClock,1000);
+
+const data={
+ phone:["Telefon","Telefon uygulaması için Android entegrasyonu sonraki sürümde."],
+ messages:["Mesajlar","Mesajlar uygulaması sonraki sürümde."],
+ camera:["Kamera","Kamera erişimi için yerel Android uygulaması entegrasyonu gerekiyor."],
+ photos:["Fotoğraflar","Fotoğraf galerisi entegrasyonu sonraki sürümde."],
+ browser:["Tarayıcı",'<a style="color:#9acbff" href="https://www.google.com">Google\\'ı aç</a>'],
+ music:["Müzik","RİOS Müzik yakında."],
+ settings:["Ayarlar",'<div class="setting glass">📱 Sistem: RİOS 1.0</div><div class="setting glass">✨ Tasarım: Liquid Glass</div><div class="setting glass">🤖 Android: '+navigator.userAgent.match(/Android [0-9.]+/)?.[0]+'</div><div class="setting glass">🌙 Görünüm: Gece</div>'],
+ about:["RİOS Hakkında",'<div class="setting glass">RİOS 1.0<br>Liquid Glass Edition<br><br>Geliştirici: RovaPoco</div>']
+};
+
+function openPanel(id){
+ const item=data[id];
+ if(!item)return;
+ document.getElementById('panelTitle').textContent=item[0];
+ document.getElementById('panelContent').innerHTML=item[1];
+ document.getElementById('panel').style.display='block';
+}
+function closePanel(){
+ document.getElementById('panel').style.display='none';
+}
+
+let startY=0;
+document.addEventListener('touchstart',e=>startY=e.touches[0].clientY);
+document.addEventListener('touchend',e=>{
+ const endY=e.changedTouches[0].clientY;
+ if(startY<65 && endY-startY>100){
+  document.getElementById('panelTitle').textContent='Kontrol Merkezi';
+  document.getElementById('panelContent').innerHTML=
+  '<div class="control">'+
+  ['Wi-Fi','Bluetooth','Uçak Modu','Rahatsız Etme'].map(x=>'<div class="tile glass" onclick="this.style.background=\'rgba(80,160,255,.5)\'">'+x+'</div>').join('')+
+  '</div><div class="setting glass">☀ Parlaklık<br><input type="range" min="0" max="100" value="80" style="width:100%"></div>'+
+  '<div class="setting glass">🔊 Ses<br><input type="range" min="0" max="100" value="65" style="width:100%"></div>';
+  document.getElementById('panel').style.display='block';
+ }
+});
+</script>
+</body>
+</html>
